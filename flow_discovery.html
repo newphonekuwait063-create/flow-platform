@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>فلو اكتشافات | Flow Discovery</title>
+    <!-- تحميل خط Cairo العصري من Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- تحميل Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        cairo: ['Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: {
+                            950: '#040a14',
+                            900: '#070e1c',
+                            850: '#0b1930',
+                            800: '#0d1d36',
+                            700: '#112442',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: linear-gradient(180deg, #0f0720 0%, #1e0b3a 40%, #2d1254 75%, #120624 100%);
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+
+        /* تدرج النص للألوان الأساسية */
+        .text-gradient-primary {
+            background: linear-gradient(135deg, #c084fc 0%, #a855f7 50%, #e879f9 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* تأثيرات الإضاءة الخلفية الخفيفة */
+        .hero-glow {
+            position: absolute;
+            top: 15%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80vw;
+            max-width: 650px;
+            height: 420px;
+            background: radial-gradient(circle, rgba(168, 85, 247, 0.22) 0%, rgba(232, 121, 249, 0.1) 40%, transparent 70%);
+            filter: blur(70px);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .teal-glow {
+            background: radial-gradient(circle at 50% 50%, rgba(192, 132, 252, 0.14) 0%, transparent 70%);
+        }
+
+        /* أنيميشن الظهور عند التمرير */
+        .reveal {
+            opacity: 0;
+            transform: translateY(24px);
+            transition: all 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* تنسيق البطاقات الزجاجية البنفسجية */
+        .flow-card {
+            background: rgba(34, 15, 64, 0.55);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(216, 180, 254, 0.14);
+            transition: border-color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .flow-card:hover {
+            border-color: rgba(192, 132, 252, 0.45);
+            box-shadow: 0 12px 35px -10px rgba(139, 92, 246, 0.28);
+        }
+
+        /* شريط التمرير */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f0720;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #3b1c69;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #5b2d9e;
+        }
+    </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-purple-500/30 selection:text-purple-200">
+
+    <!-- الشريط العلوي (Navbar) -->
+    <header class="sticky top-0 z-50 w-full border-b border-purple-300/10 bg-[#0f0720]/80 backdrop-blur-xl">
+        <div class="mx-auto flex max-w-5xl items-center justify-between px-4 py-3.5 sm:px-6">
+            <!-- الشعار (يمين في RTL) -->
+            <button onclick="showView('home')" class="flex items-center gap-2.5 group focus:outline-none">
+                <!-- أيقونة فلو (موجة انسيابية) -->
+                <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-purple-500/10 border border-purple-300/20 group-hover:border-purple-400/60 transition-colors">
+                    <svg class="h-5 w-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M2 12c2.5-4 5-4 7.5 0s5 4 7.5 0 5-4 5-4" />
+                        <path d="M2 17c2.5-4 5-4 7.5 0s5 4 7.5 0 5-4 5-4" opacity="0.55" />
+                        <path d="M2 7c2.5-4 5-4 7.5 0s5 4 7.5 0 5-4 5-4" opacity="0.35" />
+                    </svg>
+                </div>
+                <span class="text-lg sm:text-xl font-bold tracking-tight">
+                    <span class="text-white">فلو</span>
+                    <span class="text-gradient-primary mr-1">اكتشافات</span>
+                </span>
+            </button>
+
+            <!-- روابط التنقل والأزرار (يسار في RTL) -->
+            <div class="flex items-center gap-2.5 sm:gap-3">
+                <button onclick="showView('courses')" class="hidden sm:inline-flex rounded-full px-4 py-2 text-xs sm:text-sm font-semibold text-purple-200 transition-colors hover:text-white hover:bg-purple-500/10">
+                    المسارات والكورسات
+                </button>
+                <button onclick="openModal('loginModal')" class="rounded-full border border-purple-300/25 bg-purple-500/10 px-4 sm:px-5 py-2 text-xs sm:text-sm font-semibold text-white transition-all hover:bg-purple-500/20 hover:border-purple-300/50 active:scale-95">
+                    سجّل الدخول لاكتشاف
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- الصفحة الرئيسية (Home View) -->
+    <main id="home-view" class="transition-opacity duration-300">
+        <!-- القسم الرئيسي (Hero Section) -->
+        <section class="relative overflow-hidden px-4 pt-16 pb-20 sm:pt-24 sm:pb-28 text-center">
+            <div class="hero-glow"></div>
+
+            <div class="relative z-10 mx-auto max-w-3xl reveal active">
+                <!-- الشارة العلوية -->
+                <div class="mb-8 inline-flex items-center gap-2 rounded-full border border-purple-400/30 bg-purple-950/60 px-4 py-1.5 text-xs sm:text-sm font-medium text-purple-200 shadow-lg backdrop-blur-md">
+                    <span>ما وراء التعليم</span>
+                    <span aria-hidden="true">✨</span>
+                </div>
+
+                <!-- العنوان الرئيسي الضخم -->
+                <h1 class="mb-6 text-5xl sm:text-6xl md:text-7xl font-black tracking-tight text-white leading-tight">
+                    لماذا خُلقت<span class="text-gradient-primary">؟</span>
+                </h1>
+
+                <!-- النص الفرعي -->
+                <p class="mx-auto mb-10 max-w-xl text-base sm:text-lg leading-relaxed text-purple-100/80 font-normal">
+                    شهادتك مجرد ورقة. وظيفتك الحالية مجرد مسمى وظيفي.
+                    <br class="hidden sm:block">
+                    قوة خارقة في أعماقك، تنتظر أن تُكتشف.
+                    <br>
+                    <span class="text-white font-medium">نحن لا نكتشفها فحسب، بل نبنيها.</span>
+                </p>
+
+                <!-- زر البدء الرئيسي ينقل إلى صفحة الكورسات -->
+                <div class="flex flex-col items-center justify-center gap-5">
+                    <button onclick="showView('courses')" class="w-full max-w-md rounded-full bg-white px-8 py-4 text-base sm:text-lg font-bold text-[#1e0b3a] shadow-[0_0_30px_rgba(192,132,252,0.35)] transition-all hover:bg-purple-50 hover:shadow-[0_0_45px_rgba(192,132,252,0.55)] active:scale-[0.98]">
+                        ابدأ اكتشافي
+                    </button>
+
+                    <!-- رابط فرعي -->
+                    <button onclick="openModal('partnerModal')" class="text-sm text-purple-200/70 underline underline-offset-4 decoration-purple-400/40 transition-colors hover:text-white hover:decoration-white">
+                        هل تبحث عن توظيف مواهب؟ اقرأ هذا.
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- قسم المقارنة والفلسفة (Comparison & Philosophy) -->
+        <section class="px-4 py-12 sm:py-20">
+            <div class="mx-auto max-w-3xl">
+                <!-- بطاقة المقارنة -->
+                <div class="flow-card reveal mb-16 rounded-3xl p-8 sm:p-12 text-center shadow-2xl">
+                    <!-- الطريقة القديمة -->
+                    <div class="mb-6">
+                        <p class="mb-2 text-xs sm:text-sm font-medium text-slate-400">الطريقة القديمة</p>
+                        <p class="text-xl sm:text-2xl font-semibold text-slate-400 line-through decoration-slate-500/70">
+                            حفظ الكتب المدرسية
+                        </p>
+                    </div>
+
+                    <!-- خط فاصل رأسي -->
+                    <div class="mx-auto my-6 h-12 w-px bg-gradient-to-b from-purple-400/30 via-fuchsia-400/50 to-purple-300/80"></div>
+
+                    <!-- أسلوب فلو -->
+                    <div>
+                        <p class="mb-2 text-xs sm:text-sm font-bold text-fuchsia-300">أسلوب فلو</p>
+                        <p class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+                            توسيع نطاق المشاريع
+                        </p>
+                    </div>
+                </div>
+
+                <!-- نص الفلسفة -->
+                <div class="reveal text-right sm:text-center md:text-right">
+                    <h2 class="mb-5 text-3xl sm:text-4xl font-extrabold text-white">
+                        توقف عن مقاومة طبيعتك.
+                    </h2>
+                    <div class="space-y-4 text-base sm:text-lg leading-relaxed text-slate-300">
+                        <p>
+                            غالباً ما تشعر أنك في المكان الخطأ. ليس ذلك بسبب نقص المهارة لديك، بل لأنك تستخدم الأدوات الخاطئة.
+                        </p>
+                        <p>
+                            تجبرك معظم الأنظمة التعليمية على الحفظ. أما برنامج
+                            <strong class="text-white font-bold">«فلو ديسكفري»</strong>
+                            فيُمكّنك من الإبداع. من خلال توسيع نطاق مشروع حقيقي، تتجلى طبيعتك الحقيقية، ليس في ورقة اختبار، بل في العمل.
+                        </p>
+                    </div>
+
+                    <!-- الشارتان السفليتان -->
+                    <div class="mt-8 flex flex-wrap items-center gap-3">
+                        <span class="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-[#0d1d36]/80 px-4 py-2.5 text-sm font-semibold text-slate-200 shadow-sm">
+                            تحجيم حقيقي <span>🚀</span>
+                        </span>
+                        <span class="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-[#0d1d36]/80 px-4 py-2.5 text-sm font-semibold text-slate-200 shadow-sm">
+                            لا يوجد اختيار من متعدد <span>🧠</span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- قسم المنهجية (Methodology Section) -->
+        <section id="methodology" class="px-4 py-16 sm:py-24">
+            <div class="mx-auto max-w-3xl">
+                <!-- العنوان -->
+                <div class="reveal mb-12 text-center">
+                    <p class="mb-2 text-sm font-bold text-purple-300 tracking-wide">المنهجية</p>
+                    <h2 class="text-3xl sm:text-4xl md:text-5xl font-extrabold text-white">
+                        كيف نكتشف قوتك الخارقة.
+                    </h2>
+                </div>
+
+                <!-- القوالب / البطاقات الثلاث (01، 02، 03) -->
+                <div class="space-y-6">
+                    <!-- 01: الانتقاء الطبيعي -->
+                    <div class="flow-card reveal relative overflow-hidden rounded-3xl p-7 sm:p-9">
+                        <span class="pointer-events-none select-none absolute top-4 left-6 text-6xl sm:text-7xl font-black text-white/[0.06] leading-none" dir="ltr">01</span>
+                        <div class="relative z-10 max-w-xl">
+                            <h3 class="mb-3 text-xl sm:text-2xl font-bold text-white">الانتقاء الطبيعي</h3>
+                            <p class="text-sm sm:text-base leading-relaxed text-purple-100/80">
+                                أنت تدخل إلى النظام البيئي. نحن نراقب كيف تتعلم، وليس فقط ما تتعلمه. فضولك الطبيعي هو الذي يرشدك في البداية.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- 02: المشروع -->
+                    <div class="flow-card reveal relative overflow-hidden rounded-3xl p-7 sm:p-9">
+                        <span class="pointer-events-none select-none absolute top-4 left-6 text-6xl sm:text-7xl font-black text-white/[0.06] leading-none" dir="ltr">02</span>
+                        <div class="relative z-10 max-w-xl">
+                            <h3 class="mb-3 text-xl sm:text-2xl font-bold text-white">المشروع</h3>
+                            <p class="text-sm sm:text-base leading-relaxed text-purple-100/80">
+                                تم تكليفك بمشروع تقني واقعي. عليك بناؤه وتطويره. الضغط يكشف عن الجوهرة.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- 03: تحليل الذكاء الاصطناعي -->
+                    <div class="flow-card reveal relative overflow-hidden rounded-3xl p-7 sm:p-9">
+                        <span class="pointer-events-none select-none absolute top-4 left-6 text-6xl sm:text-7xl font-black text-white/[0.06] leading-none" dir="ltr">03</span>
+                        <div class="relative z-10 max-w-xl">
+                            <h3 class="mb-3 text-xl sm:text-2xl font-bold text-white">تحليل الذكاء الاصطناعي</h3>
+                            <p class="text-sm sm:text-base leading-relaxed text-purple-100/80">
+                                يقوم نظام الذكاء الاصطناعي بتحليل أدائك خلال العملية لتحديد ملفك الشخصي للمواهب بدقة.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- الزر السفلي (بديل لتكرار زر ابدأ اكتشافي) -->
+                <div class="reveal mt-14 text-center">
+                    <button onclick="openModal('loginModal')" class="inline-flex items-center justify-center rounded-full bg-white px-12 py-4 text-base sm:text-lg font-bold text-[#1e0b3a] shadow-[0_0_30px_rgba(192,132,252,0.35)] transition-all hover:bg-purple-50 hover:shadow-[0_0_45px_rgba(192,132,252,0.55)] active:scale-[0.98]">
+                        سجّل الدخول لاكتشاف
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- صفحة الكورسات والمسارات (Courses View) -->
+    <main id="courses-view" class="hidden min-h-[85vh] px-4 py-12 sm:py-16">
+        <div class="mx-auto max-w-5xl">
+            <!-- زر العودة للرئيسية -->
+            <button onclick="showView('home')" class="mb-8 inline-flex items-center gap-2 rounded-full border border-purple-300/20 bg-purple-500/10 px-4 py-2 text-sm font-semibold text-purple-100 transition-all hover:bg-purple-500/20 hover:text-white active:scale-95">
+                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                </svg>
+                <span>العودة إلى الرئيسية</span>
+            </button>
+
+            <!-- عنوان صفحة الكورسات -->
+            <div class="mb-12 text-center">
+                <span class="mb-3 inline-flex items-center gap-2 rounded-full border border-purple-400/30 bg-purple-950/60 px-4 py-1 text-xs sm:text-sm font-medium text-purple-200">
+                    مسارات فلو الاحترافية ✨
+                </span>
+                <h1 class="mb-4 text-3xl sm:text-5xl font-black text-white">
+                    اختر <span class="text-gradient-primary">مجالك</span> وابدأ رحلتك
+                </h1>
+                <p class="mx-auto max-w-2xl text-sm sm:text-base text-purple-100/80 leading-relaxed">
+                    مقدمة بسيطة ومباشرة لكل مجال تساعدك على اختيار المسار الأنسب لشغفك وقدراتك.
+                </p>
+            </div>
+
+            <!-- شبكة الكورسات (4 مجالات) -->
+            <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+                <!-- 1. تحليل البيانات -->
+                <article class="flow-card flex flex-col justify-between rounded-3xl p-7 sm:p-8">
+                    <div>
+                        <div class="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-purple-500/30 to-indigo-500/30 border border-purple-300/25 text-2xl">
+                            📊
+                        </div>
+                        <div class="mb-2 flex items-center justify-between gap-2">
+                            <h2 class="text-2xl font-bold text-white">تحليل البيانات</h2>
+                            <span class="rounded-full bg-purple-500/15 px-3 py-1 text-xs font-semibold text-purple-200" dir="ltr">Data Analysis</span>
+                        </div>
+                        <p class="text-sm sm:text-base leading-relaxed text-purple-100/80">
+                            تعلّم كيفية تحويل الأرقام والبيانات الخام إلى رؤى وقرارات ذكية تساعد الشركات على النمو والنجاح باستخدام أدوات مثل Excel و SQL و Power BI.
+                        </p>
+                    </div>
+                    <button onclick="openCourseDetails('data')" class="mt-7 w-full rounded-full bg-white py-3 text-sm font-bold text-[#1e0b3a] transition-all hover:bg-purple-50 active:scale-[0.98]">
+                        عرض تفاصيل المسار / ابدأ التعلم
+                    </button>
+                </article>
+
+                <!-- 2. جرافيك ديزاين -->
+                <article class="flow-card flex flex-col justify-between rounded-3xl p-7 sm:p-8">
+                    <div>
+                        <div class="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-fuchsia-500/30 to-pink-500/30 border border-fuchsia-300/25 text-2xl">
+                            🎨
+                        </div>
+                        <div class="mb-2 flex items-center justify-between gap-2">
+                            <h2 class="text-2xl font-bold text-white">جرافيك ديزاين</h2>
+                            <span class="rounded-full bg-fuchsia-500/15 px-3 py-1 text-xs font-semibold text-fuchsia-200" dir="ltr">Graphic Design</span>
+                        </div>
+                        <p class="text-sm sm:text-base leading-relaxed text-purple-100/80">
+                            اكتشف فن التواصل البصري وصناعة الهويات والشعارات والتصاميم الإعلانية الجذابة باستخدام برامج التصميم الاحترافية وقواعد الألوان والتكوين.
+                        </p>
+                    </div>
+                    <button onclick="openCourseDetails('design')" class="mt-7 w-full rounded-full bg-white py-3 text-sm font-bold text-[#1e0b3a] transition-all hover:bg-purple-50 active:scale-[0.98]">
+                        عرض تفاصيل المسار / ابدأ التعلم
+                    </button>
+                </article>
+
+                <!-- 3. مونتاج -->
+                <article class="flow-card flex flex-col justify-between rounded-3xl p-7 sm:p-8">
+                    <div>
+                        <div class="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-500/30 to-purple-500/30 border border-violet-300/25 text-2xl">
+                            🎬
+                        </div>
+                        <div class="mb-2 flex items-center justify-between gap-2">
+                            <h2 class="text-2xl font-bold text-white">مونتاج</h2>
+                            <span class="rounded-full bg-violet-500/15 px-3 py-1 text-xs font-semibold text-violet-200" dir="ltr">Video Editing</span>
+                        </div>
+                        <p class="text-sm sm:text-base leading-relaxed text-purple-100/80">
+                            احترف صناعة الفيديوهات وقص ودمج المشاهد وإضافة المؤثرات الصوتية والبصرية وتصحيح الألوان لرواية قصص مؤثرة تجذب المشاهدين.
+                        </p>
+                    </div>
+                    <button onclick="openCourseDetails('editing')" class="mt-7 w-full rounded-full bg-white py-3 text-sm font-bold text-[#1e0b3a] transition-all hover:bg-purple-50 active:scale-[0.98]">
+                        عرض تفاصيل المسار / ابدأ التعلم
+                    </button>
+                </article>
+
+                <!-- 4. برمجة -->
+                <article class="flow-card flex flex-col justify-between rounded-3xl p-7 sm:p-8">
+                    <div>
+                        <div class="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500/30 to-cyan-500/30 border border-indigo-300/25 text-2xl">
+                            💻
+                        </div>
+                        <div class="mb-2 flex items-center justify-between gap-2">
+                            <h2 class="text-2xl font-bold text-white">برمجة</h2>
+                            <span class="rounded-full bg-indigo-500/15 px-3 py-1 text-xs font-semibold text-indigo-200" dir="ltr">Programming</span>
+                        </div>
+                        <p class="text-sm sm:text-base leading-relaxed text-purple-100/80">
+                            تعلّم كيف تبني المواقع والتطبيقات وتحل المشكلات عبر كتابة الأكواد البرمجية وتحويل أفكارك إلى مشاريع رقمية حقيقية تعمل على أرض الواقع.
+                        </p>
+                    </div>
+                    <button onclick="openCourseDetails('programming')" class="mt-7 w-full rounded-full bg-white py-3 text-sm font-bold text-[#1e0b3a] transition-all hover:bg-purple-50 active:scale-[0.98]">
+                        عرض تفاصيل المسار / ابدأ التعلم
+                    </button>
+                </article>
+            </div>
+        </div>
+    </main>
+
+    <!-- التذييل (Footer) -->
+    <footer class="border-t border-purple-300/10 bg-[#0b0417] px-4 py-12 text-center">
+        <div class="mx-auto max-w-4xl flex flex-col items-center gap-6">
+            <!-- شعار فلو الصغير -->
+            <div class="flex items-center gap-2 text-white/90">
+                <svg class="h-5 w-5 text-purple-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M2 12c2.5-4 5-4 7.5 0s5 4 7.5 0 5-4 5-4" />
+                    <path d="M2 17c2.5-4 5-4 7.5 0s5 4 7.5 0 5-4 5-4" opacity="0.5" />
+                </svg>
+                <span class="font-bold text-base">اكتشاف فلو</span>
+            </div>
+
+            <!-- الروابط -->
+            <nav class="flex flex-wrap items-center justify-center gap-6 sm:gap-8 text-sm text-purple-200/70">
+                <button onclick="showView('home')" class="hover:text-white transition-colors">الرئيسية</button>
+                <button onclick="showView('courses')" class="hover:text-white transition-colors">الكورسات والمسارات</button>
+                <button onclick="openModal('partnerModal')" class="hover:text-white transition-colors">دعم العملاء</button>
+            </nav>
+            <p class="text-xs text-purple-200/40 mt-2">
+                &copy; 2026 منصة فلو (Flow Discovery). جميع الحقوق محفوظة.
+            </p>
+        </div>
+    </footer>
+
+    <!-- نافذة تفاصيل الكورس (Course Details Modal) -->
+    <div id="courseModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm transition-opacity">
+        <div class="flow-card relative w-full max-w-lg rounded-3xl p-6 sm:p-8 shadow-2xl border border-purple-300/20">
+            <button onclick="closeModal('courseModal')" aria-label="إغلاق" class="absolute top-4 left-4 rounded-full p-2 text-purple-200/70 hover:bg-white/10 hover:text-white transition-colors">
+                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+
+            <div class="mb-5 flex items-center gap-4">
+                <div id="modal-course-icon" class="flex h-14 w-14 items-center justify-center rounded-2xl bg-purple-500/20 border border-purple-300/25 text-2xl"></div>
+                <div>
+                    <h3 id="modal-course-title" class="text-2xl font-bold text-white"></h3>
+                    <p id="modal-course-en" class="text-xs font-semibold text-purple-300" dir="ltr"></p>
+                </div>
+            </div>
+
+            <p id="modal-course-desc" class="mb-6 text-sm sm:text-base leading-relaxed text-purple-100/85"></p>
+
+            <div class="mb-6 rounded-2xl border border-purple-300/15 bg-[#0f0720]/70 p-4">
+                <h4 class="mb-3 text-sm font-bold text-purple-200">محاور البداية في هذا المسار:</h4>
+                <ul id="modal-course-topics" class="space-y-2.5 text-sm text-white/90"></ul>
+            </div>
+
+            <button onclick="enrollFromCourseModal()" class="w-full rounded-full bg-white py-3.5 text-sm font-bold text-[#1e0b3a] transition-all hover:bg-purple-50 active:scale-[0.98]">
+                سجّل الآن وابدأ التعلم
+            </button>
+        </div>
+    </div>
+
+    <!-- نافذة تسجيل الدخول / البدء (Login Modal) -->
+    <div id="loginModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4 backdrop-blur-sm transition-opacity">
+        <div class="flow-card relative w-full max-w-md rounded-3xl p-6 sm:p-8 shadow-2xl border border-white/10">
+            <button onclick="closeModal('loginModal')" aria-label="إغلاق" class="absolute top-4 left-4 rounded-full p-2 text-slate-400 hover:bg-white/10 hover:text-white transition-colors">
+                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+
+            <div class="text-center mb-6">
+                <h3 class="text-2xl font-bold text-white mb-1">مرحباً بك في فلو</h3>
+                <p class="text-sm text-slate-400">سجّل الدخول لبدء رحلة اكتشاف مواهبك</p>
+            </div>
+
+            <form onsubmit="handleFormSubmit(event, 'loginModal', 'تم إرسال رابط الدخول إلى بريدك الإلكتروني بنجاح!')" class="space-y-4">
+                <div>
+                    <label for="login-email" class="block text-xs font-semibold text-slate-300 mb-1.5">البريد الإلكتروني</label>
+                    <input type="email" id="login-email" required placeholder="name@example.com" dir="ltr" class="w-full rounded-xl border border-white/10 bg-[#070e1c]/80 px-4 py-3 text-sm text-white placeholder-slate-500 focus:border-indigo-400 focus:outline-none focus:ring-1 focus:ring-indigo-400">
+                </div>
+                <div>
+                    <label for="login-pass" class="block text-xs font-semibold text-slate-300 mb-1.5">كلمة المرور</label>
+                    <input type="password" id="login-pass" required placeholder="••••••••" dir="ltr" class="w-full rounded-xl border border-white/10 bg-[#070e1c]/80 px-4 py-3 text-sm text-white placeholder-slate-500 focus:border-indigo-400 focus:outline-none focus:ring-1 focus:ring-indigo-400">
+                </div>
+                <button type="submit" class="w-full rounded-full bg-white py-3.5 text-sm font-bold text-[#070e1c] transition-all hover:bg-slate-100 active:scale-[0.98] mt-2">
+                    الدخول إلى فلو ديسكفري
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- نافذة التعاون والشراكات (Partner Modal) -->
+    <div id="partnerModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4 backdrop-blur-sm transition-opacity">
+        <div class="flow-card relative w-full max-w-md rounded-3xl p-6 sm:p-8 shadow-2xl border border-white/10">
+            <button onclick="closeModal('partnerModal')" aria-label="إغلاق" class="absolute top-4 left-4 rounded-full p-2 text-slate-400 hover:bg-white/10 hover:text-white transition-colors">
+                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+
+            <div class="text-center mb-6">
+                <h3 class="text-2xl font-bold text-white mb-1">تعاون مع فلو</h3>
+                <p class="text-sm text-slate-400">اكتشف أفضل المواهب التقنية لمؤسستك</p>
+            </div>
+
+            <form onsubmit="handleFormSubmit(event, 'partnerModal', 'شكراً لتواصلك! سيتواصل معك فريق فلو قريباً.')" class="space-y-4">
+                <div>
+                    <label for="company-name" class="block text-xs font-semibold text-slate-300 mb-1.5">اسم الشركة أو المؤسسة</label>
+                    <input type="text" id="company-name" required placeholder="مثال: شركة النخبة للتقنية" class="w-full rounded-xl border border-white/10 bg-[#070e1c]/80 px-4 py-3 text-sm text-white placeholder-slate-500 focus:border-teal-400 focus:outline-none focus:ring-1 focus:ring-teal-400">
+                </div>
+                <div>
+                    <label for="partner-email" class="block text-xs font-semibold text-slate-300 mb-1.5">بريد العمل</label>
+                    <input type="email" id="partner-email" required placeholder="hr@company.com" dir="ltr" class="w-full rounded-xl border border-white/10 bg-[#070e1c]/80 px-4 py-3 text-sm text-white placeholder-slate-500 focus:border-teal-400 focus:outline-none focus:ring-1 focus:ring-teal-400">
+                </div>
+                <div>
+                    <label for="partner-msg" class="block text-xs font-semibold text-slate-300 mb-1.5">تفاصيل الطلب</label>
+                    <textarea id="partner-msg" rows="3" placeholder="أخبرنا عن نوع المواهب التي تبحث عنها..." class="w-full rounded-xl border border-white/10 bg-[#070e1c]/80 px-4 py-3 text-sm text-white placeholder-slate-500 focus:border-teal-400 focus:outline-none focus:ring-1 focus:ring-teal-400"></textarea>
+                </div>
+                <button type="submit" class="w-full rounded-full bg-teal-500 py-3.5 text-sm font-bold text-[#040a14] transition-all hover:bg-teal-400 active:scale-[0.98] mt-2">
+                    إرسال طلب التعاون
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- رسالة إشعار أنيقة (Toast) بديلة لـ alert() -->
+    <div id="toast" class="fixed bottom-6 left-1/2 z-[60] -translate-x-1/2 transform rounded-full border border-teal-500/30 bg-[#0d1d36] px-6 py-3 text-sm font-semibold text-white shadow-2xl transition-all duration-300 opacity-0 pointer-events-none translate-y-4">
+        <span id="toast-message"></span>
+    </div>
+
+    <script>
+        // بيانات المجالات الأربعة لعرضها في نافذة التفاصيل
+        const coursesData = {
+            data: {
+                icon: '📊',
+                title: 'تحليل البيانات',
+                en: 'Data Analysis',
+                desc: 'رحلة عملية لفهم لغة الأرقام، تنظيف البيانات، واستخراج تقارير ولوحات معلومات تساعد في اتخاذ قرارات دقيقة.',
+                topics: [
+                    'أساسيات التعامل مع البيانات وتنظيفها في Excel',
+                    'استعلامات قواعد البيانات باستخدام SQL',
+                    'تصميم لوحات المعلومات التفاعلية بـ Power BI',
+                    'بناء مشروع تحليل بيانات حقيقي لعرضه في ملفك'
+                ]
+            },
+            design: {
+                icon: '🎨',
+                title: 'جرافيك ديزاين',
+                en: 'Graphic Design',
+                desc: 'تعلم أساسيات التصميم البصري، نظرية الألوان، واختيار الخطوط لتصميم إعلانات وشعارات احترافية تلفت الأنظار.',
+                topics: [
+                    'مبادئ التصميم وتوازن العناصر ونظرية الألوان',
+                    'التعامل مع Photoshop و Illustrator من الصفر',
+                    'تصميم الشعارات وبناء الهوية البصرية (Branding)',
+                    'إعداد تصاميم السوشيال ميديا والإعلانات'
+                ]
+            },
+            editing: {
+                icon: '🎬',
+                title: 'مونتاج',
+                en: 'Video Editing',
+                desc: 'خطوات واضحة لتحويل اللقطات الخام إلى فيديوهات سينمائية متماسكة وجذابة لمنصات السوشيال ميديا ويوتيوب.',
+                topics: [
+                    'أساسيات القص والدمج وإيقاع الفيديو',
+                    'العمل على Premiere Pro أو برامج المونتاج الحديثة',
+                    'إضافة المؤثرات البصرية، النصوص، وتنسيق الصوت',
+                    'تصحيح الألوان وإخراج الفيديو بأعلى جودة'
+                ]
+            },
+            programming: {
+                icon: '💻',
+                title: 'برمجة',
+                en: 'Programming',
+                desc: 'مدخلك السلس لعالم تطوير البرمجيات، حيث تتعلم التفكير المنطقي وكتابة الكود لبناء مواقع وتطبيقات متكاملة.',
+                topics: [
+                    'أساسيات التفكير البرمجي وحل المشكلات',
+                    'بناء واجهات الويب باستخدام HTML و CSS',
+                    'إضافة التفاعلية والمنطق عبر JavaScript',
+                    'تنفيذ مشروع عملي متكامل ونشره على الإنترنت'
+                ]
+            }
+        };
+
+        // التبديل بين الصفحة الرئيسية وصفحة الكورسات بدون إعادة تحميل
+        function showView(viewName) {
+            const homeView = document.getElementById('home-view');
+            const coursesView = document.getElementById('courses-view');
+
+            if (viewName === 'courses') {
+                homeView.classList.add('hidden');
+                coursesView.classList.remove('hidden');
+            } else {
+                coursesView.classList.add('hidden');
+                homeView.classList.remove('hidden');
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // فتح نافذة تفاصيل كورس محدد
+        function openCourseDetails(key) {
+            const course = coursesData[key];
+            if (!course) return;
+
+            document.getElementById('modal-course-icon').textContent = course.icon;
+            document.getElementById('modal-course-title').textContent = course.title;
+            document.getElementById('modal-course-en').textContent = course.en;
+            document.getElementById('modal-course-desc').textContent = course.desc;
+
+            const topicsList = document.getElementById('modal-course-topics');
+            topicsList.innerHTML = course.topics
+                .map(topic => `<li class="flex items-center gap-2.5"><span class="h-1.5 w-1.5 rounded-full bg-purple-400"></span><span>${topic}</span></li>`)
+                .join('');
+
+            openModal('courseModal');
+        }
+
+        // الانتقال من تفاصيل الكورس إلى تسجيل الدخول/التسجيل
+        function enrollFromCourseModal() {
+            closeModal('courseModal');
+            openModal('loginModal');
+        }
+
+        // التحكم في فتح وإغلاق النوافذ المنبثقة
+        function openModal(id) {
+            const modal = document.getElementById(id);
+            if (!modal) return;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal(id) {
+            const modal = document.getElementById(id);
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.body.style.overflow = '';
+        }
+
+        // إغلاق النافذة عند النقر على الخلفية
+        document.querySelectorAll('#loginModal, #partnerModal, #courseModal').forEach(modal => {
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    closeModal(modal.id);
+                }
+            });
+        });
+
+        // معالجة إرسال النماذج وإظهار رسالة نجاح
+        function handleFormSubmit(event, modalId, message) {
+            event.preventDefault();
+            closeModal(modalId);
+            event.target.reset();
+            showToast(message);
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-message');
+            toastMsg.textContent = message;
+            toast.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-4');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'pointer-events-none', 'translate-y-4');
+                toast.classList.remove('opacity-100', 'translate-y-0');
+            }, 3500);
+        }
+
+        // تفعيل أنيميشن الظهور التدريجي عند التمرير
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, { threshold: 0.12 });
+
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+    </script>
+</body>
+</html>
